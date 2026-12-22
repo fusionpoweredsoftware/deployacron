@@ -22,8 +22,8 @@ fi
 # disk touched. (A restart of that Caddy drops it; the next pkmb deploy puts
 # it back.)
 have python3 || fail "python3 is needed on the edge"
-cfg=$(docker exec "$c" wget -qO- http://localhost:2019/config/) || fail "could not read $c's config (admin API on :2019)"
+cfg=$(docker exec "$c" wget -qO- http://127.0.0.1:2019/config/) || fail "could not read $c's config (admin API on :2019)"
 new=$(printf '%s' "$cfg" | DOMAIN="$DOMAIN" CORE="$CORE" python3 "$(dirname "$0")/caddy-route.py") || fail "could not add the route"
-printf '%s' "$new" | docker exec -i "$c" sh -c 'cat > /tmp/pkmb-caddy.json && wget -qO- --header "Content-Type: application/json" --post-file /tmp/pkmb-caddy.json http://localhost:2019/load' \
+printf '%s' "$new" | docker exec -i "$c" sh -c 'cat > /tmp/pkmb-caddy.json && wget -qO- --header "Content-Type: application/json" --post-file /tmp/pkmb-caddy.json http://127.0.0.1:2019/load' \
   || fail "$c refused the new config"
 success "$DOMAIN → $CORE added to $c (its certificate comes within a minute)"
