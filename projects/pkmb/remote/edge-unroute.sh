@@ -13,5 +13,6 @@ if "policies" in p: p["policies"]=[x for x in p["policies"] if x.get("@id")!="pk
 c=t.get("certificates",{})
 if "automate" in c: c["automate"]=[h for h in c["automate"] if h!=dom]
 print(json.dumps(d))' | docker exec -i "$c" sh -c 'cat >/tmp/x.json && wget -qO- --header "Content-Type: application/json" --post-file /tmp/x.json http://127.0.0.1:2019/load' || { echo "  x could not update $c"; exit 1; }
-d="${REMOTE_DIR/#\~/$HOME}"; cd ~ && rm -rf "$d"
+d="${REMOTE_DIR/#\~/$HOME}"; case "$(basename "$d")" in pkmb*) ;; *) echo "  x refusing to delete $d (not a pkmb folder)"; exit 1;; esac
+cd ~ && rm -rf "$d"
 echo "  ✓ route removed"
