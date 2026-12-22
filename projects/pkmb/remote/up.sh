@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Build the game server's image and start it (deploy/docker-compose.yml in
+# the pkmb repo); accounts and bots live in its pkmb-data volume, so a
+# redeploy keeps them.
+set -euo pipefail
+. "$(dirname "$0")/_lib.sh"
+cd "$REMOTE_DIR/deploy"
+section "PKMB server"
+[ -n "$DOMAIN" ] || fail "domain is empty — set it under Settings"
+[ -n "$ADMIN_PASSWORD" ] || warn "admin.password is empty — transfer-code resets stay off"
+umask 077
+cat > .env <<ENV
+DOMAIN=$DOMAIN
+PORT=$PORT
+NAME=$NAME
+ADMIN_PASSWORD=$ADMIN_PASSWORD
+SERVERS_URL=$SERVERS_URL
+ENV
+profile=(); [ "$TLS" = caddy ] && profile=(--profile tls)
+docker compose "${profile[@]}" up -d --build 2>&1 | tail -n 5
+for i in $(seq 1 30); do curl -fsS "http://127.0.0.1:$PORT/api/relay/accounts" >/dev/null 2>&1 && { success "game server up on :$PORT"; exit 0; }; sleep 1; done
+fail "game server did not answer on :$PORT"

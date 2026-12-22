@@ -1,0 +1,80 @@
+{
+  "title": "PKMB server",
+  "description": "A dedicated Pajama Kid: Monster Chess Battles server: the game, network play, accounts and Training Camp bots (Docker), with Caddy for HTTPS.",
+  "variables": {
+    "domain": "",
+    "tls": "caddy",
+    "port": "8000",
+    "name": "PKMB",
+    "admin.password": "",
+    "servers.url": "https://monsterchessbattles.com/servers",
+    "git.token": ""
+  },
+  "secrets": [
+    "admin.password",
+    "git.token"
+  ],
+  "env": {
+    "DOMAIN": "{{domain}}",
+    "TLS": "{{tls}}",
+    "PORT": "{{port}}",
+    "NAME": "{{name}}",
+    "ADMIN_PASSWORD": "{{admin.password}}",
+    "SERVERS_URL": "{{servers.url}}"
+  },
+  "push": {
+    "excludes": "rsync-excludes.txt",
+    "delete": true
+  },
+  "templates": [
+    "NOT-DONE.md"
+  ],
+  "steps": [
+    {
+      "id": "preflight",
+      "title": "Preflight",
+      "kind": "preflight",
+      "side": "remote",
+      "run": "preflight.sh"
+    },
+    {
+      "id": "fetch",
+      "title": "Fetch code",
+      "kind": "fetch",
+      "side": "remote"
+    },
+    {
+      "id": "up",
+      "title": "Build & start",
+      "kind": "script",
+      "side": "remote",
+      "run": "up.sh"
+    },
+    {
+      "id": "verify",
+      "title": "Verify",
+      "kind": "command",
+      "side": "remote",
+      "always": true,
+      "run": "curl -fsS --max-time 5 http://127.0.0.1:{{port}}/api/relay/accounts >/dev/null && echo ' game server up on :{{port}}' || echo 'game server NOT answering on :{{port}}'; [ '{{tls}}' = caddy ] && (curl -fsS --max-time 10 -o /dev/null https://{{domain}}/ && echo ' https://{{domain}} answers' || echo 'https://{{domain}} NOT answering yet (DNS, or the certificate still coming)') || true"
+    },
+    {
+      "id": "report",
+      "title": "What is not done",
+      "kind": "report",
+      "side": "local",
+      "always": true
+    }
+  ],
+  "troubleshoot": {
+    "command": "ollama launch claude",
+    "tmuxSession": ""
+  },
+  "git": {
+    "url": "git@github.com:fusionpoweredsoftware/pkmb.git",
+    "branch": "dev",
+    "keyPath": "",
+    "depth": 1,
+    "submodules": false
+  }
+}
