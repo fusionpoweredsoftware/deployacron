@@ -1,6 +1,6 @@
 {
-  "title": "PKMB server",
-  "description": "A dedicated PKMB game server (Docker) on `server`; with an `edge` target, a public machine whose Caddy imports sites/*.caddy, its route is written there.",
+  "title": "PKMB server \u2014 REMOVE",
+  "description": "Removes the PKMB server: container and folder on `server`, route and folder on `edge`.",
   "targets": [
     "server",
     "edge"
@@ -36,44 +36,20 @@
   ],
   "steps": [
     {
-      "id": "preflight",
-      "title": "Preflight",
-      "kind": "preflight",
-      "side": "remote",
-      "run": "preflight.sh",
-      "target": "server"
-    },
-    {
-      "id": "fetch",
-      "title": "Fetch code",
-      "kind": "fetch",
-      "side": "remote",
-      "target": "server"
-    },
-    {
-      "id": "up",
-      "title": "Build & start",
+      "id": "remove",
+      "title": "Core: remove PKMB",
       "kind": "script",
       "side": "remote",
-      "run": "up.sh",
+      "run": "remove.sh",
       "target": "server"
     },
     {
-      "id": "edge-route",
-      "title": "Edge: route the domain here",
+      "id": "edge-unroute",
+      "title": "Edge: remove the route",
       "kind": "script",
       "side": "remote",
-      "target": "edge",
-      "run": "edge-route.sh"
-    },
-    {
-      "id": "verify",
-      "title": "Verify",
-      "kind": "command",
-      "side": "remote",
-      "always": true,
-      "run": "curl -fsS --max-time 5 http://127.0.0.1:{{port}}/api/relay/accounts >/dev/null && echo ' game server up on :{{port}}' || echo 'game server NOT answering on :{{port}}'; [ '{{tls}}' = caddy ] && (curl -fsS --max-time 10 -o /dev/null https://{{domain}}/ && echo ' https://{{domain}} answers' || echo 'https://{{domain}} NOT answering yet (DNS, or the certificate still coming)') || true",
-      "target": "server"
+      "run": "edge-unroute.sh",
+      "target": "edge"
     },
     {
       "id": "report",
