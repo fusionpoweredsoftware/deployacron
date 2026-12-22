@@ -17,7 +17,9 @@
     "manage.path": "",
     "edge.token": "",
     "pdns.apiKey": "",
-    "git.token": ""
+    "git.token": "",
+    "pkmb.domain": "",
+    "pkmb.port": "8016"
   },
   "secrets": [
     "admin.password",
@@ -40,7 +42,9 @@
     "EDGE_TOKEN": "{{edge.token}}",
     "PDNS_API_KEY": "{{pdns.apiKey}}",
     "PDNS_AUTH_API_KEY": "{{pdns.apiKey}}",
-    "MANAGE_PATH": "{{manage.path}}"
+    "MANAGE_PATH": "{{manage.path}}",
+    "PKMB_DOMAIN": "{{pkmb.domain}}",
+    "PKMB_ORIGIN": "{{targets.origin.host}}:{{pkmb.port}}"
   },
   "push": {
     "excludes": "rsync-excludes.txt",
