@@ -1,6 +1,10 @@
 {
   "title": "PKMB server",
-  "description": "A dedicated Pajama Kid: Monster Chess Battles server: the game, network play, accounts and Training Camp bots (Docker), with Caddy for HTTPS.",
+  "description": "A dedicated PKMB game server (Docker) on `server`; with an `edge` target, a public machine whose Caddy imports sites/*.caddy, its route is written there.",
+  "targets": [
+    "server",
+    "edge"
+  ],
   "variables": {
     "domain": "",
     "tls": "caddy",
@@ -20,7 +24,8 @@
     "PORT": "{{port}}",
     "NAME": "{{name}}",
     "ADMIN_PASSWORD": "{{admin.password}}",
-    "SERVERS_URL": "{{servers.url}}"
+    "SERVERS_URL": "{{servers.url}}",
+    "CORE": "{{targets.server.host}}:{{port}}"
   },
   "push": {
     "excludes": "rsync-excludes.txt",
@@ -35,20 +40,31 @@
       "title": "Preflight",
       "kind": "preflight",
       "side": "remote",
-      "run": "preflight.sh"
+      "run": "preflight.sh",
+      "target": "server"
     },
     {
       "id": "fetch",
       "title": "Fetch code",
       "kind": "fetch",
-      "side": "remote"
+      "side": "remote",
+      "target": "server"
     },
     {
       "id": "up",
       "title": "Build & start",
       "kind": "script",
       "side": "remote",
-      "run": "up.sh"
+      "run": "up.sh",
+      "target": "server"
+    },
+    {
+      "id": "edge-route",
+      "title": "Edge: route the domain here",
+      "kind": "script",
+      "side": "remote",
+      "target": "edge",
+      "run": "edge-route.sh"
     },
     {
       "id": "verify",
@@ -56,7 +72,8 @@
       "kind": "command",
       "side": "remote",
       "always": true,
-      "run": "curl -fsS --max-time 5 http://127.0.0.1:{{port}}/api/relay/accounts >/dev/null && echo ' game server up on :{{port}}' || echo 'game server NOT answering on :{{port}}'; [ '{{tls}}' = caddy ] && (curl -fsS --max-time 10 -o /dev/null https://{{domain}}/ && echo ' https://{{domain}} answers' || echo 'https://{{domain}} NOT answering yet (DNS, or the certificate still coming)') || true"
+      "run": "curl -fsS --max-time 5 http://127.0.0.1:{{port}}/api/relay/accounts >/dev/null && echo ' game server up on :{{port}}' || echo 'game server NOT answering on :{{port}}'; [ '{{tls}}' = caddy ] && (curl -fsS --max-time 10 -o /dev/null https://{{domain}}/ && echo ' https://{{domain}} answers' || echo 'https://{{domain}} NOT answering yet (DNS, or the certificate still coming)') || true",
+      "target": "server"
     },
     {
       "id": "report",
