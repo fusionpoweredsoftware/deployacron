@@ -6,9 +6,9 @@
     "edge"
   ],
   "variables": {
-    "domain": "",
-    "tls": "caddy",
-    "port": "8000",
+    "domain": "primary.server.monsterchessbattles.com",
+    "tls": "none",
+    "port": "8016",
     "name": "PKMB",
     "admin.password": "",
     "servers.url": "https://monsterchessbattles.com/servers",
