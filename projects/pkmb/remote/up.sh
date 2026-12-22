@@ -18,6 +18,6 @@ ADMIN_PASSWORD=$ADMIN_PASSWORD
 SERVERS_URL=$SERVERS_URL
 ENV
 profile=(); [ "$TLS" = caddy ] && profile=(--profile tls)
-docker compose "${profile[@]}" up -d --build 2>&1 | tail -n 5
+docker compose "${profile[@]}" up -d --build 2>&1   # (shown as it goes: the first build takes minutes)
 for i in $(seq 1 30); do curl -fsS "http://127.0.0.1:$PORT/api/relay/accounts" >/dev/null 2>&1 && { success "game server up on :$PORT"; exit 0; }; sleep 1; done
 fail "game server did not answer on :$PORT"
