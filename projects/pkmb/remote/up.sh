@@ -20,6 +20,7 @@ BIND=$([ "$TLS" = caddy ] && echo 127.0.0.1 || echo 0.0.0.0)
 ENV
 [ "$TLS" = caddy ] || info "tls none: :$PORT is open for the edge's proxy — firewall it to the edge only"
 profile=(); [ "$TLS" = caddy ] && profile=(--profile tls)
+[ "$TLS" = caddy ] || docker compose --profile tls rm -sf caddy >/dev/null 2>&1 || true   # (one left from a caddy run)
 docker compose "${profile[@]}" up -d --build 2>&1   # (shown as it goes: the first build takes minutes)
 for i in $(seq 1 30); do curl -fsS "http://127.0.0.1:$PORT/api/relay/accounts" >/dev/null 2>&1 && { success "game server up on :$PORT"; exit 0; }; sleep 1; done
 fail "game server did not answer on :$PORT"
