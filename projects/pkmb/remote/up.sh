@@ -4,7 +4,8 @@
 # redeploy keeps them.
 set -euo pipefail
 . "$(dirname "$0")/_lib.sh"
-cd "$REMOTE_DIR/deploy"
+REMOTE_DIR="${REMOTE_DIR/#\~/$HOME}"   # (a ~/ directory arrives unexpanded)
+cd "$REMOTE_DIR/deploy" || fail "no deploy/ in $REMOTE_DIR — did the fetch step run?"
 section "PKMB server"
 [ -n "$DOMAIN" ] || fail "domain is empty — set it under Settings"
 [ -n "$ADMIN_PASSWORD" ] || warn "admin.password is empty — transfer-code resets stay off"
